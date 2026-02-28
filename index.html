@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Game</title>
+
+<style>
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+text-align:center;
+margin:0;
+}
+header{
+background:#1e293b;
+padding:15px;
+}
+.card{
+background:#1e293b;
+margin:15px;
+padding:15px;
+border-radius:10px;
+}
+button{
+padding:6px 12px;
+margin:4px;
+border:none;
+border-radius:6px;
+background:#38bdf8;
+font-weight:bold;
+cursor:pointer;
+}
+input{
+padding:5px;
+margin:5px;
+width:80px;
+}
+.progress{
+height:18px;
+background:#334155;
+border-radius:10px;
+overflow:hidden;
+margin:5px;
+}
+.bar{
+height:100%;
+width:0%;
+background:lime;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+🔥 Life Game  
+<br>النقاط: <span id="points">0</span>
+<br>المستوى: <span id="level">1</span>
+<br>ينتهي اليوم بعد: <span id="countdown"></span>
+<br><br>
+<button onclick="newGame()">بدء لعبة جديدة</button>
+<button onclick="saveGame()">حفظ</button>
+</header>
+
+<div class="card">
+<h3>الحالة البدنية</h3>
+الطاقة<div class="progress"><div id="energyBar" class="bar"></div></div>
+القوة<div class="progress"><div id="strengthBar" class="bar"></div></div>
+اللياقة<div class="progress"><div id="fitnessBar" class="bar"></div></div>
+</div>
+
+<div class="card">
+<h3>تمارين رياضية (200 نقطة)</h3>
+<button onclick="workout()">تمرين مكتمل</button>
+</div>
+
+<div class="card">
+<h3>تمارين وجه (50 نقطة)</h3>
+<button onclick="addPoints(50)">تمرين وجه</button>
+</div>
+
+<div class="card">
+<h3>صلاة اخرى (50 لكل مرة)</h3>
+<input type="number" id="prayerInput">
+<button onclick="otherPrayer()">احسب</button>
+</div>
+
+<div class="card">
+<h3>قرآن (20 لكل صفحة)</h3>
+<input type="number" id="quranInput">
+<button onclick="quran()">احسب</button>
+</div>
+
+<div class="card">
+<h3>ماء (14 كوب = 200 نقطة)</h3>
+<input type="number" id="waterInput">
+<button onclick="water()">احسب</button>
+</div>
+
+<div class="card">
+<h3>تفريش اسنان (50 لكل مرة)</h3>
+<input type="number" id="teethInput">
+<button onclick="teeth()">احسب</button>
+</div>
+
+<div class="card">
+<h3>دراسة (300 لكل ساعة)</h3>
+<input type="number" id="studyInput">
+<button onclick="study()">احسب</button>
+</div>
+
+<div class="card">
+<h3>المتجر</h3>
+<div id="shop"></div>
+<input placeholder="اسم العنصر" id="itemName">
+<input placeholder="السعر" id="itemPrice" type="number">
+<button onclick="addItem()">اضافة عنصر</button>
+</div>
+
+<div class="card">
+<h3>الانفنتوري</h3>
+<div id="inventory"></div>
+</div>
+
+<script>
+
+let points=0;
+let level=1;
+let energy=10;
+let strength=5;
+let fitness=5;
+
+let shopItems=[
+{name:"ساعة فراغ",price:1000},
+{name:"حلوى",price:500}
+];
+
+let inventory=[];
+
+function updateUI(){
+document.getElementById("points").innerText=points;
+document.getElementById("level").innerText=level;
+document.getElementById("energyBar").style.width=energy+"%";
+document.getElementById("strengthBar").style.width=strength+"%";
+document.getElementById("fitnessBar").style.width=fitness+"%";
+renderShop();
+renderInventory();
+}
+
+function limitStats(){
+if(energy>100)energy=100;
+if(strength>100)strength=100;
+if(fitness>100)fitness=100;
+}
+
+function checkLevel(){
+if(points>=level*4000){
+level++;
+}
+}
+
+function addPoints(p){
+points+=p;
+checkLevel();
+saveGame();
+updateUI();
+}
+
+function workout(){
+points+=200;
+energy+=2;
+strength+=2;
+fitness+=2;
+limitStats();
+checkLevel();
+saveGame();
+updateUI();
+}
+
+function otherPrayer(){
+let c=parseInt(document.getElementById("prayerInput").value)||0;
+points+=c*50;
+addPoints(0);
+}
+
+function quran(){
+let c=parseInt(document.getElementById("quranInput").value)||0;
+points+=c*20;
+addPoints(0);
+}
+
+function water(){
+let c=parseInt(document.getElementById("waterInput").value)||0;
+if(c>=14)points+=200;
+addPoints(0);
+}
+
+function teeth(){
+let c=parseInt(document.getElementById("teethInput").value)||0;
+points+=c*50;
+addPoints(0);
+}
+
+function study(){
+let c=parseInt(document.getElementById("studyInput").value)||0;
+points+=c*300;
+addPoints(0);
+}
+
+function renderShop(){
+let html="";
+shopItems.forEach((item,i)=>{
+html+=item.name+" - "+item.price+
+" نقطة <button onclick='buy("+i+")'>شراء</button> "+
+"<button onclick='deleteItem("+i+")'>حذف</button><br>";
+});
+document.getElementById("shop").innerHTML=html;
+}
+
+function buy(i){
+if(points>=shopItems[i].price){
+points-=shopItems[i].price;
+inventory.push(shopItems[i].name);
+saveGame();
+updateUI();
+}
+}
+
+function renderInventory(){
+let html="";
+inventory.forEach((item,i)=>{
+html+=item+" <button onclick='useItem("+i+")'>استخدام</button><br>";
+});
+document.getElementById("inventory").innerHTML=html;
+}
+
+function useItem(i){
+inventory.splice(i,1);
+saveGame();
+updateUI();
+}
+
+function addItem(){
+let name=document.getElementById("itemName").value;
+let price=parseInt(document.getElementById("itemPrice").value);
+if(name && price){
+shopItems.push({name,price});
+saveGame();
+updateUI();
+}
+}
+
+function deleteItem(i){
+shopItems.splice(i,1);
+saveGame();
+updateUI();
+}
+
+function newGame(){
+if(confirm("هل انت متأكد؟")){
+localStorage.clear();
+location.reload();
+}
+}
+
+function saveGame(){
+localStorage.setItem("lifeGame",
+JSON.stringify({points,level,energy,strength,fitness,shopItems,inventory}));
+}
+
+function loadGame(){
+let data=localStorage.getItem("lifeGame");
+if(data){
+let g=JSON.parse(data);
+points=g.points||0;
+level=g.level||1;
+energy=g.energy||10;
+strength=g.strength||5;
+fitness=g.fitness||5;
+shopItems=g.shopItems||shopItems;
+inventory=g.inventory||[];
+}
+updateUI();
+}
+
+function countdown(){
+let now=new Date();
+let end=new Date();
+end.setHours(23,59,59,999);
+let diff=end-now;
+let h=Math.floor(diff/1000/60/60);
+let m=Math.floor(diff/1000/60)%60;
+let s=Math.floor(diff/1000)%60;
+document.getElementById("countdown").innerText=
+h+"h "+m+"m "+s+"s";
+}
+
+setInterval(countdown,1000);
+loadGame();
+
+</script>
+
+</body>
+</html>
